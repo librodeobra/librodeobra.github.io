@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f2a37">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Libro de Obra">
+<title>Libro de Obra Digital</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{--bg:#eef1f4;--card:#fff;--ink:#16202b;--muted:#6b7684;--line:#d9dee4;--dark:#1f2a37;--acc:#f59e0b;--rec:#dc2626;--ok:#15803d}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+  header{position:sticky;top:0;z-index:5;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top))}
+  header .brand{font-weight:700;letter-spacing:.3px;white-space:nowrap}
+  header .brand span{color:var(--acc)}
+  #who{font-size:13px;opacity:.9;text-align:right;line-height:1.35}
+  #who a,#who button{background:none;border:0;color:var(--acc);font-size:13px;padding:0;margin-left:8px;cursor:pointer;text-decoration:none}
+  main,.wrap{max-width:720px;margin:0 auto;padding:14px 12px 60px}
+  .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:10px 0 5px}
+  label:first-child{margin-top:0}
+  select,input[type=text],input[type=email],textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:180px;line-height:1.45}
+  .row{display:flex;gap:8px;align-items:center}
+  .row>select{flex:1}
+  .between{justify-content:space-between}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:0;padding:11px 14px}
+  .sec{background:#e7ebef;color:var(--ink)}
+  .primary{background:var(--dark);color:#fff;font-weight:700}
+  .big{width:100%;padding:16px;font-size:17px;border-radius:14px}
+  .link{background:none;color:#2563eb;padding:4px}
+  .muted{color:var(--muted);font-weight:400}
+  .small{font-size:12px}
+  .obraInfo{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .obraInfo a{color:#2563eb}
+  .pill{display:inline-block;background:#fff4dc;color:#8a5a00;border-radius:99px;padding:2px 9px;font-weight:700;font-size:12px}
+  .recbox{display:flex;align-items:center;gap:14px;margin:16px 0 8px}
+  .rec{width:78px;height:78px;border-radius:50%;background:#fff;border:4px solid var(--rec);display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+  .rec .dot{width:46px;height:46px;border-radius:50%;background:var(--rec);transition:all .2s}
+  .rec.on .dot{width:28px;height:28px;border-radius:6px}
+  .rec.on{animation:pulse 1.4s infinite}
+  .rec:disabled{opacity:.4}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}70%{box-shadow:0 0 0 16px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+  #recEstado{font-weight:600}
+  .timer{font-variant-numeric:tabular-nums;font-size:26px;font-weight:700}
+  .grow{flex:1}
+  audio{width:100%;margin:6px 0}
+  .modo{display:flex;flex-direction:column;gap:6px;font-size:14px;margin:8px 0 4px}
+  .modo label,.chk{display:flex;gap:8px;align-items:flex-start;font-weight:500;color:var(--ink);margin:6px 0;font-size:14px}
+  .modo input,.chk input{margin-top:3px;width:18px;height:18px;flex:none}
+  .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .aviso{background:#fff8e6;border:1px solid #f6d58a;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:8px}
+  #resultado .ok{background:#ecfdf3;border:1px solid #a7f3c4;border-radius:14px;padding:14px;margin:12px 0}
+  #resultado .ok h3{margin:0 0 6px;color:var(--ok)}
+  #resultado a{color:#2563eb;margin-right:14px;font-weight:600}
+  .warn{color:#b45309}
+  .hist-item{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+  .hist-item:first-child{border-top:0}
+  .hist-item .h{display:flex;justify-content:space-between;gap:8px}
+  .hist-item .n{font-weight:800}
+  .hist-item .meta{color:var(--muted);font-size:12px;margin:2px 0 4px}
+  .hist-item a{color:#2563eb;font-size:13px;margin-right:12px}
+  h2{margin:0 0 8px;font-size:20px}
+  h3{margin:0;font-size:16px}
+  #vLogin{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+  #vLogin .card{max-width:400px;width:100%;text-align:center;padding:28px 22px}
+  #vLogin h1{font-size:22px;margin:0 0 6px}
+  #gbtn{display:flex;justify-content:center;margin:20px 0 10px;min-height:44px}
+  #overlay{position:fixed;inset:0;z-index:30;background:rgba(15,23,32,.55);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;color:#fff;font-weight:600;text-align:center;padding:20px}
+  .spinner{width:44px;height:44px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111;color:#fff;padding:11px 16px;border-radius:10px;font-size:14px;max-width:92%;z-index:40;display:none}
+  #toast.err{background:#991b1b}
+  dialog{border:0;border-radius:16px;padding:18px;width:min(520px,94vw)}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">📘 Libro de Obra <span>Digital</span></div>
+  <div id="who"></div>
+</header>
+
+<!-- ACCESO -->
+<section id="vLogin">
+  <div class="card">
+    <h1>Libro de Obra Digital</h1>
+    <div id="paso1">
+      <p class="muted">Ingresá con tu cuenta de Google. Tu libro se guarda en <b>tu propio Google Drive</b> y nadie más tiene acceso.</p>
+      <div id="gbtn"></div>
+    </div>
+    <div id="paso2" hidden>
+      <p id="p2txt"></p>
+      <button id="btnConectar" class="primary big">Conectar mi Google Drive</button>
+      <p class="muted small">La app solo puede ver y crear los archivos que ella misma genera en tu Drive. No accede al resto de tus archivos.</p>
+      <button class="link small" id="btnOtra">Usar otra cuenta</button>
+    </div>
+    <p class="muted" id="loginMsg"></p>
+  </div>
+</section>
+
+<!-- CONFIGURACIÓN INICIAL (primer uso de cada director) -->
+<section id="vSetup" class="wrap" hidden>
+  <div class="card">
+    <h2>Configuración inicial</h2>
+    <p>Se va a crear la carpeta <b>LIBRO DE OBRA DIGITAL</b> en el Google Drive de <b id="setupMail"></b>. Ahí van a quedar tus obras, folios y audios, bajo tu cuenta.</p>
+    <label for="sNombre">Nombre y apellido <span class="muted">(sale en cada folio)</span></label>
+    <input id="sNombre" type="text">
+    <label for="sMat">Título y matrícula</label>
+    <input id="sMat" type="text" placeholder="Arq. — Matrícula N° …">
+    <label for="sOrg">Estudio / empresa / organismo <span class="muted">(opcional)</span></label>
+    <input id="sOrg" type="text" placeholder="Ej.: Estudio Pérez & Asoc.">
+    <button id="btnSetup" class="primary big" style="margin-top:16px">Crear mi Libro de Obra</button>
+  </div>
+</section>
+
+<main id="vApp" hidden>
+  <div class="card">
+    <label for="selObra">Obra</label>
+    <div class="row">
+      <select id="selObra"></select>
+      <button id="btnNuevaObra" class="sec">+ Nueva</button>
+    </div>
+    <div class="obraInfo" id="obraInfo"></div>
+  </div>
+
+  <div class="card">
+    <label for="selTipo">Tipo de registro</label>
+    <select id="selTipo"></select>
+    <label for="inAsunto">Asunto</label>
+    <input id="inAsunto" type="text" placeholder="Ej.: Hormigonado losa sobre planta baja">
+
+    <div class="recbox">
+      <button id="btnRec" class="rec" aria-label="Grabar"><span class="dot"></span></button>
+      <div class="grow">
+        <div id="recEstado">Tocá para grabar</div>
+        <div id="recTiempo" class="timer">00:00</div>
+      </div>
+      <button id="btnPausa" class="sec" hidden>Pausar</button>
+    </div>
+    <audio id="player" controls hidden></audio>
+
+    <div class="modo" id="modoBox">
+      <label><input type="radio" name="modo" value="ia" checked> <span>Grabar audio y transcribir con IA <span class="muted">(recomendado: guarda el audio como respaldo)</span></span></label>
+      <label><input type="radio" name="modo" value="vivo"> <span>Dictado en vivo del navegador <span class="muted">(sin audio, solo Chrome)</span></span></label>
+    </div>
+
+    <label for="txt">Texto de la nota <span class="muted">— revisalo y corregilo antes de guardar</span></label>
+    <textarea id="txt" placeholder="La transcripción aparece acá. También podés escribir directamente."></textarea>
+    <div class="acciones">
+      <button id="btnRetrans" class="sec" hidden>↻ Volver a transcribir</button>
+      <button id="btnDescartar" class="sec">Descartar nota</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="chk"><input type="checkbox" id="chkMail"> <span>Enviar por correo al guardar <span class="muted">(sale desde tu Gmail)</span></span></label>
+    <div id="mailPermiso" class="aviso" hidden>
+      Para enviar correos hay que autorizar <b>una sola vez</b> el envío desde tu Gmail. La app solo envía, no lee tu correo.
+      <div style="margin-top:8px"><button id="btnPermisoMail" class="primary">Autorizar envío</button></div>
+    </div>
+    <div id="mailBox" hidden>
+      <label class="chk"><input type="checkbox" id="chkPred" checked> <span>Destinatarios de la obra: <span id="predList" class="muted"></span></span></label>
+      <label for="inExtra">Otros destinatarios <span class="muted">(separados por coma)</span></label>
+      <input id="inExtra" type="email" multiple placeholder="contratista@..., comitente@...">
+      <p class="muted small" style="margin:6px 0 0">El correo queda en tus Enviados y las respuestas te llegan a vos.</p>
+    </div>
+  </div>
+
+  <button id="btnGuardar" class="primary big">Guardar en el Libro de Obra</button>
+  <div id="resultado"></div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="row between"><h3>Últimas notas de la obra</h3><button id="btnRefrescar" class="link">Actualizar</button></div>
+    <div id="hist"><p class="muted">—</p></div>
+  </div>
+</main>
+
+<dialog id="dlgObra">
+  <form id="frmObra">
+    <h3>Nueva obra</h3>
+    <label>Nombre de la obra *</label>
+    <input type="text" id="oNombre" placeholder="Ej.: Vivienda unifamiliar Gómez">
+    <label>Código corto <span class="muted">(opcional, si no, se genera OB-00X)</span></label>
+    <input type="text" id="oCodigo" placeholder="Ej.: GOMEZ">
+    <label>Comitente / cliente</label>
+    <input type="text" id="oCom" placeholder="Ej.: Juan Gómez">
+    <label>Expediente / contrato / ubicación</label>
+    <input type="text" id="oExp" placeholder="Ej.: Expte. 1234/2026 — San Martín 950">
+    <label>Destinatarios por defecto de las notas</label>
+    <input type="text" id="oDest" placeholder="comitente@..., contratista@...">
+    <div class="acciones" style="justify-content:flex-end;margin-top:16px">
+      <button type="button" id="btnCancelObra" class="sec">Cancelar</button>
+      <button type="submit" class="primary">Crear obra</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="overlay" hidden><div class="spinner"></div><div id="overlayMsg"></div></div>
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+ *  CONFIGURACIÓN — la completa el administrador una sola vez
+ * ========================================================= */
+const CONFIG = {
+  CLIENT_ID:      '672740156508-fqef09e85is5cjnjjg87en7damg6la90.apps.googleusercontent.com',
+  TRANSCRIBE_URL: 'https://script.google.com/macros/s/AKfycbydA5LpWzVhAkuZyeXcszq8MGY3aj8epWP5TaHsBsqy4sThvx9h5IeSSGMvB-7PtyH9ng/exec'
+};
+
+/* ========================================================= */
+const SC_DRIVE = 'https://www.googleapis.com/auth/drive.file';
+const SC_GMAIL = 'https://www.googleapis.com/auth/gmail.send';
+const FOLDER = 'application/vnd.google-apps.folder';
+const DRV = 'https://www.googleapis.com/drive/v3/files';
+const UPL = 'https://www.googleapis.com/upload/drive/v3/files';
+const SHT = 'https://sheets.googleapis.com/v4/spreadsheets/';
+const ZONA = 'America/Argentina/Buenos_Aires';
+const TIPOS = ['Orden de servicio', 'Nota de pedido', 'Decisión técnica', 'Comunicación', 'Observación / Constancia', 'Acta de visita / inspección'];
+const H_OBRAS = ['ID', 'Nombre', 'Expediente / Contrato', 'Comitente', 'Destinatarios por defecto', 'Carpeta ID', 'Folios ID', 'Audios ID', 'Activa (SI/NO)', 'Último N°', 'Creada'];
+const H_REG = ['Obra ID', 'Obra', 'N°', 'Código', 'Fecha', 'Hora', 'Tipo', 'Asunto', 'Texto', 'PDF', 'Audio', 'Enviado a', 'Hash SHA-256', 'Registrado'];
+
+const $ = id => document.getElementById(id);
+const S = { idToken: null, idExp: 0, email: '', nombreG: '', token: null, exp: 0, mailOk: false,
+            root: null, rootUrl: '', db: null, dbUrl: '', perfil: {}, obras: [], espera: [], busyMsg: '', tc: null, cargado: false };
+const R = { estado: 'idle', modo: 'ia', mr: null, stream: null, chunks: [], blob: null, sr: null,
+            base: '', fin: '', t0: 0, acum: 0, timer: null, wake: null };
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+/* ---------- utilidades ---------- */
+const pad = (n, w = 4) => String(n).padStart(w, '0');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const emails = t => String(t || '').split(/[,;\s]+/).map(s => s.trim().toLowerCase()).filter(s => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s));
+const unicos = a => [...new Set(a)];
+const limpiar = s => String(s).replace(/[\\/:*?"<>|#]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+const ascii = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '').replace(/"/g, '');
+const b64utf8 = s => btoa(unescape(encodeURIComponent(s)));
+const wrap76 = s => s.replace(/.{1,76}/g, '$&\r\n').trim();
+const fmtFecha = f => /^\d{4}-\d{2}-\d{2}$/.test(f) ? f.split('-').reverse().join('/') : f;
+function ahoraAR() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('es-AR', { timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { iso: `${p.year}-${p.month}-${p.day}`, larga: `${p.day}/${p.month}/${p.year}`, hora: `${p.hour === '24' ? '00' : p.hour}:${p.minute}` };
+}
+async function sha256(s) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function toast(msg, err = false) {
+  const t = $('toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', err ? 7000 : 3000);
+}
+function ocupado(msg) { S.busyMsg = msg || 'Procesando…'; $('overlayMsg').textContent = S.busyMsg; $('overlay').hidden = false; }
+function libre() { S.busyMsg = ''; $('overlay').hidden = true; }
+function blobB64(b) {
+  return new Promise((res, rej) => { const fr = new FileReader();
+    fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(b); });
+}
+function jwt(t) { return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); }
+
+/* =========================================================
+ *  ACCESO: 1) identidad (Acceder con Google)  2) permiso de Drive (y Gmail)
+ * ========================================================= */
+const idValido = () => S.idToken && S.idExp - Date.now() > 120000;
+const tokValido = () => S.token && S.exp - Date.now() > 120000;
+const accesoListo = () => idValido() && tokValido();
+
+function pedirAcceso(msg) {
+  if (accesoListo()) return Promise.resolve();
+  return new Promise(res => { S.espera.push(res); mostrarLogin(msg); });
+}
+function mostrarLogin(msg) {
+  $('overlay').hidden = true;
+  $('vLogin').hidden = false;
+  $('loginMsg').textContent = msg || '';
+  const idOk = idValido();
+  $('paso1').hidden = idOk; $('paso2').hidden = !idOk;
+  if (idOk) {
+    $('p2txt').innerHTML = `Hola <b>${esc(S.nombreG || S.email)}</b><br><span class="muted">${esc(S.email)}</span>`;
+    $('btnConectar').textContent = S.cargado ? 'Continuar' : 'Conectar mi Google Drive';
+  } else { try { google.accounts.id.prompt(); } catch (e) {} }
+}
+function revisarAcceso() {
+  if (!accesoListo()) { mostrarLogin(); return; }
+  $('vLogin').hidden = true;
+  if (S.busyMsg) $('overlay').hidden = false;
+  const w = S.espera; S.espera = []; w.forEach(f => f());
+}
+
+function onIdToken(resp) {
+  const p = jwt(resp.credential);
+  const email = String(p.email).toLowerCase();
+  if (S.email && S.email !== email) { S.token = null; S.exp = 0; sessionStorage.removeItem('lo_at'); S.cargado = false; }
+  S.idToken = resp.credential; S.idExp = p.exp * 1000; S.email = email; S.nombreG = p.name || '';
+  try { localStorage.setItem('lo_id', JSON.stringify({ t: S.idToken, e: S.idExp })); } catch (e) {}
+  revisarAcceso();
+}
+function scopes() { return localStorage.getItem('lo_mail_' + S.email) ? SC_DRIVE + ' ' + SC_GMAIL : SC_DRIVE; }
+function pedirToken(extra) {
+  S.tc.requestAccessToken({ prompt: '', login_hint: S.email, scope: extra ? scopes() + ' ' + extra : scopes() });
+}
+function onAccessToken(resp) {
+  if (resp.error) { $('loginMsg').textContent = 'No se otorgó el permiso (' + resp.error + ').'; return; }
+  if (!google.accounts.oauth2.hasGrantedAllScopes(resp, SC_DRIVE)) {
+    $('loginMsg').innerHTML = '<span class="warn">Sin permiso sobre Drive la app no puede guardar el libro. Tocá de nuevo y aceptá.</span>'; return;
+  }
+  S.token = resp.access_token; S.exp = Date.now() + Number(resp.expires_in || 3600) * 1000;
+  S.mailOk = google.accounts.oauth2.hasGrantedAllScopes(resp, SC_GMAIL);
+  if (S.mailOk) localStorage.setItem('lo_mail_' + S.email, '1');
+  try { sessionStorage.setItem('lo_at', JSON.stringify({ t: S.token, e: S.exp, m: S.mailOk, u: S.email })); } catch (e) {}
+  actualizarMailUI();
+  revisarAcceso();
+}
+function salir() {
+  try { google.accounts.id.disableAutoSelect(); } catch (e) {}
+  localStorage.removeItem('lo_id'); sessionStorage.removeItem('lo_at'); location.reload();
+}
+
+/* =========================================================
+ *  GOOGLE APIs (siempre con el token del propio director)
+ * ========================================================= */
+async function gfetch(url, opts = {}) {
+  await pedirAcceso('Tu sesión venció. Tocá para continuar: no se pierde lo que estabas haciendo.');
+  let r;
+  try { r = await fetch(url, { ...opts, headers: { Authorization: 'Bearer ' + S.token, ...(opts.headers || {}) } }); }
+  catch (e) { throw new Error('Sin conexión. Lo que estabas haciendo sigue en pantalla: probá de nuevo.'); }
+  if (r.status === 401) { S.exp = 0; return gfetch(url, opts); }
+  if (!r.ok) {
+    let m = 'HTTP ' + r.status;
+    try { const j = await r.json(); m = (j.error && j.error.message) || m; } catch (e) {}
+    throw new Error('Google: ' + m);
+  }
+  return r;
+}
+const gjson = async (url, opts) => { const r = await gfetch(url, opts); return r.status === 204 ? {} : r.json(); };
+const jsonOpts = (method, body) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+async function buscarPorProp(k, v) {
+  const q = `appProperties has { key='${k}' and value='${v}' } and trashed=false`;
+  return (await gjson(`${DRV}?q=${encodeURIComponent(q)}&fields=files(id,name,webViewLink)&pageSize=10&spaces=drive`)).files || [];
+}
+const crearArchivo = meta => gjson(`${DRV}?fields=id,webViewLink`, jsonOpts('POST', meta));
+async function subir(meta, blob) {
+  const b = 'lod' + Math.random().toString(36).slice(2);
+  const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: ${blob.type || 'application/octet-stream'}\r\n\r\n`, blob, `\r\n--${b}--`]);
+  return gjson(`${UPL}?uploadType=multipart&fields=id,webViewLink`, { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body });
+}
+const leer = async rango => (await gjson(`${SHT}${S.db}/values/${encodeURIComponent(rango)}`)).values || [];
+const agregar = (rango, filas) => gjson(`${SHT}${S.db}/values/${encodeURIComponent(rango)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, jsonOpts('POST', { values: filas }));
+const escribir = (rango, filas) => gjson(`${SHT}${S.db}/values/${encodeURIComponent(rango)}?valueInputOption=RAW`, jsonOpts('PUT', { values: filas }));
+
+/* =========================================================
+ *  ESPACIO DEL DIRECTOR (carpeta + base de datos en SU Drive)
+ * ========================================================= */
+async function cargarEspacio() {
+  ocupado('Abriendo tu Libro de Obra…');
+  try {
+    const about = await gjson('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)');
+    if (String(about.user.emailAddress).toLowerCase() !== S.email) {
+      S.token = null; S.exp = 0; sessionStorage.removeItem('lo_at');
+      throw new Error('Conectaste el Drive de ' + about.user.emailAddress + ' pero ingresaste como ' + S.email + '. Usá la misma cuenta.');
+    }
+    const [r] = await buscarPorProp('lod', 'root');
+    const [d] = await buscarPorProp('lod', 'db');
+    if (!r || !d) { libre(); mostrarSetup(r); return; }
+    S.root = r.id; S.rootUrl = r.webViewLink; S.db = d.id; S.dbUrl = d.webViewLink;
+    await cargarDatos();
+    mostrarApp();
+  } catch (e) {
+    libre(); mostrarLogin(); $('loginMsg').innerHTML = '<span class="warn">' + esc(e.message) + '</span>';
+  } finally { libre(); }
+}
+
+function mostrarSetup(rootExistente) {
+  S.rootExistente = rootExistente || null;
+  $('setupMail').textContent = S.email;
+  $('sNombre').value = S.nombreG || '';
+  $('vSetup').hidden = false; $('vApp').hidden = true;
+  pintarHeader();
+}
+
+async function crearEspacio() {
+  const nombre = $('sNombre').value.trim();
+  if (!nombre) return toast('Indicá tu nombre y apellido', true);
+  ocupado('Creando tu Libro de Obra en Google Drive…');
+  try {
+    const root = S.rootExistente || await crearArchivo({ name: 'LIBRO DE OBRA DIGITAL', mimeType: FOLDER, appProperties: { lod: 'root' } });
+    const db = await crearArchivo({ name: 'LIBRO DE OBRA — Base de datos', mimeType: 'application/vnd.google-apps.spreadsheet',
+      parents: [root.id], appProperties: { lod: 'db' } });
+    S.root = root.id; S.db = db.id;
+    await gjson(`${SHT}${S.db}:batchUpdate`, jsonOpts('POST', { requests: [
+      { updateSheetProperties: { properties: { sheetId: 0, title: 'Perfil' }, fields: 'title' } },
+      { addSheet: { properties: { title: 'Obras', gridProperties: { frozenRowCount: 1 } } } },
+      { addSheet: { properties: { title: 'Registro', gridProperties: { frozenRowCount: 1 } } } }
+    ] }));
+    await gjson(`${SHT}${S.db}/values:batchUpdate`, jsonOpts('POST', { valueInputOption: 'RAW', data: [
+      { range: 'Perfil!A1:B5', values: [['Campo', 'Valor'], ['Nombre', nombre], ['Título y matrícula', $('sMat').value.trim()],
+        ['Estudio / organismo', $('sOrg').value.trim()], ['Email', S.email]] },
+      { range: 'Obras!A1:K1', values: [H_OBRAS] },
+      { range: 'Registro!A1:N1', values: [H_REG] }
+    ] }));
+    const r = await gjson(`${DRV}/${S.root}?fields=webViewLink`); S.rootUrl = r.webViewLink;
+    const d = await gjson(`${DRV}/${S.db}?fields=webViewLink`); S.dbUrl = d.webViewLink;
+    await cargarDatos();
+    $('vSetup').hidden = true;
+    mostrarApp();
+    toast('¡Listo! Creá tu primera obra con “+ Nueva”.');
+  } catch (e) { toast(e.message, true); }
+  finally { libre(); }
+}
+
+async function cargarDatos() {
+  const p = await leer('Perfil!A2:B10');
+  const m = Object.fromEntries(p.map(r => [r[0], r[1] || '']));
+  S.perfil = { nombre: m['Nombre'] || S.nombreG || S.email, matricula: m['Título y matrícula'] || '', org: m['Estudio / organismo'] || '' };
+  S.obras = (await leer('Obras!A2:K')).map((r, i) => ({
+    fila: i + 2, id: String(r[0] || '').trim(), nombre: r[1] || '', expediente: r[2] || '', comitente: r[3] || '',
+    destinatarios: emails(r[4]), carpeta: r[5] || '', folios: r[6] || '', audios: r[7] || '',
+    activa: String(r[8] || 'SI').toUpperCase() !== 'NO', ultimo: Number(r[9]) || 0
+  })).filter(o => o.id && o.activa);
+  S.cargado = true;
+}
+
+function pintarHeader() {
+  $('who').innerHTML = esc(S.perfil.nombre || S.nombreG || S.email) + '<br><span style="opacity:.7">' + esc(S.email) + '</span>' +
+    (S.rootUrl ? `<a href="${S.rootUrl}" target="_blank" rel="noopener">Mi Drive</a>` : '') + '<button id="btnSalir">Salir</button>';
+  $('btnSalir').onclick = salir;
+}
+
+function mostrarApp() {
+  pintarHeader();
+  $('selTipo').innerHTML = TIPOS.map(t => `<option>${esc(t)}</option>`).join('');
+  configurarModos();
+  pintarObras(localStorage.getItem('lo_obra_' + S.email));
+  restaurarBorrador();
+  actualizarMailUI();
+  $('vApp').hidden = false;
+}
+
+/* ---------- obras ---------- */
+function obraSel() { return S.obras.find(o => o.id === $('selObra').value); }
+function pintarObras(sel) {
+  if (!S.obras.length) {
+    $('selObra').innerHTML = '<option value="">— Todavía no tenés obras —</option>';
+    $('obraInfo').textContent = 'Creá tu primera obra con “+ Nueva”.';
+    $('hist').innerHTML = '<p class="muted">—</p>';
+    return;
+  }
+  $('selObra').innerHTML = S.obras.map(o => `<option value="${esc(o.id)}">${esc(o.id)} · ${esc(o.nombre)}</option>`).join('');
+  if (sel && S.obras.some(o => o.id === sel)) $('selObra').value = sel;
+  alCambiarObra();
+}
+function alCambiarObra() {
+  const o = obraSel(); if (!o) return;
+  localStorage.setItem('lo_obra_' + S.email, o.id);
+  $('obraInfo').innerHTML = [o.comitente && 'Comitente: ' + esc(o.comitente), o.expediente && esc(o.expediente)].filter(Boolean).join(' · ') +
+    `<br>Próxima nota: <span class="pill">N° ${pad(o.ultimo + 1)}</span>` +
+    (o.carpeta ? ` · <a href="https://drive.google.com/drive/folders/${o.carpeta}" target="_blank" rel="noopener">Carpeta de la obra</a>` : '');
+  $('predList').textContent = o.destinatarios.length ? o.destinatarios.join(', ') : '(ninguno cargado)';
+  $('chkPred').checked = o.destinatarios.length > 0; $('chkPred').disabled = !o.destinatarios.length;
+  cargarHistorial();
+}
+
+async function crearObra(ev) {
+  ev.preventDefault();
+  const nombre = $('oNombre').value.trim();
+  if (!nombre) return toast('Indicá el nombre de la obra', true);
+  $('dlgObra').close();
+  ocupado('Creando la obra y sus carpetas…');
+  try {
+    const filas = await leer('Obras!A2:A');
+    const ids = filas.map(r => String(r[0] || '').toUpperCase()).filter(Boolean);
+    let id = $('oCodigo').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    if (!id) { let k = ids.length + 1; do { id = 'OB-' + pad(k++, 3); } while (ids.includes(id)); }
+    if (ids.includes(id)) throw new Error('Ya tenés una obra con el código ' + id);
+    const carpeta = await crearArchivo({ name: `${id} - ${limpiar(nombre)}`, mimeType: FOLDER, parents: [S.root], appProperties: { lod: 'obra', obra: id } });
+    const folios = await crearArchivo({ name: 'Folios PDF', mimeType: FOLDER, parents: [carpeta.id] });
+    const audios = await crearArchivo({ name: 'Audios', mimeType: FOLDER, parents: [carpeta.id] });
+    await agregar('Obras!A:K', [[id, nombre, $('oExp').value.trim(), $('oCom').value.trim(), unicos(emails($('oDest').value)).join(', '),
+      carpeta.id, folios.id, audios.id, 'SI', 0, ahoraAR().iso]]);
+    await cargarDatos();
+    pintarObras(id);
+    $('frmObra').reset();
+    toast('Obra ' + id + ' creada');
+  } catch (e) { toast(e.message, true); }
+  finally { libre(); }
+}
+
+/* =========================================================
+ *  GRABACIÓN Y TRANSCRIPCIÓN
+ * ========================================================= */
+function configurarModos() {
+  const vivo = document.querySelector('input[value=vivo]');
+  vivo.disabled = !SR;
+}
+function modoActual() { const m = document.querySelector('input[name=modo]:checked'); return m ? m.value : 'ia'; }
+function tick() {
+  const s = Math.floor((R.acum + (R.estado === 'grabando' ? Date.now() - R.t0 : 0)) / 1000);
+  $('recTiempo').textContent = pad(Math.floor(s / 60), 2) + ':' + pad(s % 60, 2);
+}
+function uiRec() {
+  const on = R.estado === 'grabando' || R.estado === 'pausa';
+  $('btnRec').classList.toggle('on', R.estado === 'grabando');
+  $('btnPausa').hidden = !on;
+  $('btnPausa').textContent = R.estado === 'pausa' ? 'Reanudar' : 'Pausar';
+  $('recEstado').textContent = { idle: 'Tocá para grabar', grabando: 'Grabando… tocá para terminar', pausa: 'En pausa' }[R.estado] || '';
+  document.querySelectorAll('input[name=modo]').forEach(i => i.disabled = on || (i.value === 'vivo' && !SR));
+}
+async function pedirWake() { try { R.wake = await navigator.wakeLock?.request('screen'); } catch (e) {} }
+function soltarWake() { try { R.wake && R.wake.release(); } catch (e) {} R.wake = null; }
+
+async function alTocarRec() {
+  if (R.estado === 'grabando' || R.estado === 'pausa') return detener();
+  if (!obraSel()) return toast('Elegí o creá una obra primero', true);
+  R.modo = modoActual();
+  if (R.modo === 'ia' && R.blob && !confirm('Ya hay un audio grabado. Se reemplaza por el nuevo; el texto actual se conserva y lo nuevo se agrega al final. ¿Continuar?')) return;
+  try { R.modo === 'ia' ? await iniciarIA() : iniciarVivo(); }
+  catch (e) { toast('No se pudo acceder al micrófono: ' + e.message, true); return; }
+  R.estado = 'grabando'; R.acum = 0; R.t0 = Date.now();
+  R.timer = setInterval(tick, 250); tick(); uiRec(); pedirWake();
+}
+
+async function iniciarIA() {
+  R.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm']
+    .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+  R.mr = new MediaRecorder(R.stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : {});
+  R.chunks = [];
+  R.mr.ondataavailable = e => { if (e.data && e.data.size) R.chunks.push(e.data); };
+  R.mr.onstop = async () => {
+    R.blob = new Blob(R.chunks, { type: R.mr.mimeType || mime || 'audio/webm' });
+    R.stream.getTracks().forEach(t => t.stop());
+    $('player').src = URL.createObjectURL(R.blob); $('player').hidden = false;
+    $('btnRetrans').hidden = false;
+    await transcribir(false);
+  };
+  R.mr.start(1000);
+}
+
+function iniciarVivo() {
+  const sr = new SR(); R.sr = sr;
+  sr.lang = 'es-AR'; sr.continuous = true; sr.interimResults = true;
+  R.base = $('txt').value.trim() ? $('txt').value.trim() + '\n\n' : ''; R.fin = '';
+  sr.onresult = e => {
+    let interino = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) R.fin += r[0].transcript.trim() + '. '; else interino += r[0].transcript;
+    }
+    $('txt').value = R.base + R.fin + interino;
+  };
+  sr.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { toast('Permiso de micrófono denegado', true); detener(); } };
+  sr.onend = () => { if (R.estado === 'grabando' && R.modo === 'vivo') { try { sr.start(); } catch (e) {} } };
+  sr.start();
+}
+
+function pausar() {
+  if (R.estado === 'grabando') {
+    R.acum += Date.now() - R.t0; R.estado = 'pausa';
+    if (R.modo === 'ia') R.mr.pause(); else R.sr.stop();
+  } else if (R.estado === 'pausa') {
+    R.t0 = Date.now(); R.estado = 'grabando';
+    if (R.modo === 'ia') R.mr.resume();
+    else { R.base = $('txt').value.trim() + ' '; R.fin = ''; try { R.sr.start(); } catch (e) {} }
+  }
+  tick(); uiRec();
+}
+
+function detener() {
+  if (R.estado === 'grabando') R.acum += Date.now() - R.t0;
+  const modo = R.modo; R.estado = 'idle';
+  clearInterval(R.timer); tick(); uiRec(); soltarWake();
+  if (modo === 'ia' && R.mr && R.mr.state !== 'inactive') R.mr.stop();
+  if (modo === 'vivo' && R.sr) { R.sr.onend = null; R.sr.stop(); guardarBorrador(); }
+}
+
+/* WAV mono 16 kHz (8 kHz si es largo): formato que la IA lee sin problemas desde cualquier celular */
+async function aWav(blob) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  const buf = await blob.arrayBuffer();
+  const audio = await new Promise((ok, mal) => { const p = ctx.decodeAudioData(buf, ok, mal); if (p && p.catch) p.catch(mal); });
+  try { ctx.close(); } catch (e) {}
+  const rate = audio.duration > 360 ? 8000 : 16000;
+  const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const off = new Off(1, Math.ceil(audio.duration * rate), rate);
+  const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start(0);
+  const pcm = (await off.startRendering()).getChannelData(0);
+  const ab = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(ab);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, pcm.length * 2, true);
+  for (let i = 0, o = 44; i < pcm.length; i++, o += 2) { const s = Math.max(-1, Math.min(1, pcm[i])); v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+  return new Blob([ab], { type: 'audio/wav' });
+}
+
+async function transcribir(reemplazar) {
+  if (!R.blob) return;
+  if (reemplazar && $('txt').value.trim() && !confirm('Se reemplaza el texto actual por una nueva transcripción. ¿Continuar?')) return;
+  ocupado('Transcribiendo audio… (puede tardar unos segundos)');
+  try {
+    let envio = R.blob;
+    try { envio = await aWav(R.blob); } catch (e) { envio = R.blob; }
+    if (envio.size > 14 * 1024 * 1024) throw new Error('El audio es demasiado largo para transcribir de una vez. Dividilo en notas más cortas.');
+    await pedirAcceso('Tu sesión venció. Tocá para continuar.');
+    let r;
+    try {
+      r = await fetch(CONFIG.TRANSCRIBE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ idToken: S.idToken, audioBase64: await blobB64(envio), mimeType: envio.type }) });
+    } catch (e) { throw new Error('Sin conexión con el transcriptor. El audio sigue grabado: probá “Volver a transcribir”.'); }
+    const j = await r.json();
+    if (!j.ok) { if (/Sesión vencida/.test(j.error)) S.idExp = 0; throw new Error(j.error); }
+    const prev = reemplazar ? '' : $('txt').value.trim();
+    $('txt').value = (prev ? prev + '\n\n' : '') + j.data.texto;
+    guardarBorrador();
+    toast('Transcripción lista: revisala antes de guardar');
+  } catch (e) { toast(e.message, true); }
+  finally { libre(); }
+}
+
+/* =========================================================
+ *  CORREO (desde el Gmail del propio director)
+ * ========================================================= */
+function actualizarMailUI() {
+  const quiere = $('chkMail').checked;
+  $('mailPermiso').hidden = !(quiere && !S.mailOk);
+  $('mailBox').hidden = !(quiere && S.mailOk);
+}
+async function enviarMail(to, asunto, html, pdfBlob, pdfName) {
+  const b = 'lodm' + Date.now();
+  const enc = s => '=?UTF-8?B?' + b64utf8(s) + '?=';
+  const pdfB64 = await blobB64(pdfBlob);
+  const msg = [
+    `From: ${enc(S.perfil.nombre)} <${S.email}>`,
+    `To: ${to.join(', ')}`,
+    `Subject: ${enc(asunto)}`,
+    'MIME-Version: 1.0',
+    `Content-Type: multipart/mixed; boundary="${b}"`, '',
+    `--${b}`, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64utf8(html)),
+    `--${b}`, `Content-Type: application/pdf; name="${pdfName}"`, `Content-Disposition: attachment; filename="${pdfName}"`,
+    'Content-Transfer-Encoding: base64', '', wrap76(pdfB64),
+    `--${b}--`, ''
+  ].join('\r\n');
+  const raw = btoa(msg).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  await gjson('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', jsonOpts('POST', { raw }));
+}
+
+/* =========================================================
+ *  FOLIO
+ * ========================================================= */
+function htmlFolio(d) {
+  const td = 'border:1px solid #999;padding:5px 8px;font-size:10pt;vertical-align:top;';
+  const k = td + 'background:#eef0f3;font-weight:bold;width:30%;';
+  const parrafos = esc(d.texto).split(/\n+/).map(p => `<p style="margin:0 0 8px;font-size:11pt;line-height:1.4">${p}</p>`).join('');
+  return `<html><head><meta charset="utf-8"></head><body style="font-family:Arial,Helvetica,sans-serif;color:#111">
+  <table style="width:100%;border-collapse:collapse;margin-bottom:10px"><tr>
+    <td style="vertical-align:top;border-bottom:3px solid #1f2a37;padding-bottom:6px">
+      <div style="font-size:8pt;letter-spacing:2px;color:#555">LIBRO DE OBRA DIGITAL</div>
+      <div style="font-size:15pt;font-weight:bold">${esc(d.obra.nombre)}</div>
+      ${d.obra.comitente ? `<div style="font-size:10pt">Comitente: ${esc(d.obra.comitente)}</div>` : ''}
+      ${d.obra.expediente ? `<div style="font-size:10pt">${esc(d.obra.expediente)}</div>` : ''}
+    </td>
+    <td style="width:120px;text-align:center;border:2px solid #1f2a37;padding:6px">
+      <div style="font-size:8pt;color:#555">NOTA N°</div>
+      <div style="font-size:20pt;font-weight:bold">${d.nro}</div>
+      <div style="font-size:7pt;color:#555">${esc(d.codigo)}</div>
+    </td></tr></table>
+  <table style="width:100%;border-collapse:collapse;margin:8px 0 14px">
+    <tr><td style="${k}">Fecha y hora</td><td style="${td}">${d.f.larga} — ${d.f.hora} hs</td></tr>
+    <tr><td style="${k}">Tipo de registro</td><td style="${td}">${esc(d.tipo)}</td></tr>
+    <tr><td style="${k}">Asunto</td><td style="${td}">${esc(d.asunto)}</td></tr>
+    <tr><td style="${k}">Director de obra</td><td style="${td}">${esc(S.perfil.nombre)}${S.perfil.matricula ? ' — ' + esc(S.perfil.matricula) : ''}${S.perfil.org ? '<br>' + esc(S.perfil.org) : ''}<br>${esc(S.email)}</td></tr>
+    <tr><td style="${k}">Notificado a</td><td style="${td}">${d.dest.length ? esc(d.dest.join(', ')) : '— (sin envío por correo)'}</td></tr>
+  </table>
+  <table style="width:100%;border-collapse:collapse"><tr><td style="${td}padding:10px 14px;height:220px">${parrafos}</td></tr></table>
+  <p style="font-size:10pt;margin-top:24px">Registrado por <b>${esc(S.perfil.nombre)}</b> con acceso autenticado de Google (${esc(S.email)}).</p>
+  <p style="font-size:7.5pt;color:#666;border-top:1px solid #ccc;padding-top:6px;margin-top:18px">
+    Folio generado a partir de nota de voz transcripta y revisada por el director de obra. Numeración correlativa por obra.
+    ${d.audioUrl ? 'Audio original: ' + esc(d.audioUrl) + '. ' : ''}<br>Huella de integridad (SHA-256): ${d.hash}</p>
+  </body></html>`;
+}
+
+/* =========================================================
+ *  GUARDAR NOTA
+ * ========================================================= */
+async function guardar() {
+  const o = obraSel(); if (!o) return toast('Elegí o creá una obra', true);
+  if (R.estado !== 'idle') return toast('Detené la grabación antes de guardar', true);
+  const texto = $('txt').value.trim(); if (!texto) return toast('La nota está vacía', true);
+  const conMail = $('chkMail').checked && S.mailOk;
+  if ($('chkMail').checked && !S.mailOk) return toast('Autorizá el envío por Gmail o destildá “Enviar por correo”', true);
+  const dest = conMail ? unicos(($('chkPred').checked ? o.destinatarios : []).concat(emails($('inExtra').value))) : [];
+  if (conMail && !dest.length) return toast('No hay destinatarios: cargá alguno o destildá el envío', true);
+  if (!confirm(`Se registrará la Nota N° ${pad(o.ultimo + 1)} en "${o.nombre}".\nUna vez guardada no se puede modificar.\n\n¿Confirmás?`)) return;
+
+  ocupado('Guardando en el Libro de Obra…');
+  let tmpId = null;
+  try {
+    // Número: se lee de la base en el momento (por si se usó desde otro dispositivo)
+    const fila = (await leer(`Obras!A${o.fila}:J${o.fila}`))[0] || [];
+    if (String(fila[0]).trim() !== o.id) throw new Error('La planilla de obras cambió. Recargá la página.');
+    const n = (Number(fila[9]) || 0) + 1, nro = pad(n);
+    const codigo = `BO-${o.id}-${nro}`;
+    const f = ahoraAR();
+    const tipo = $('selTipo').value, asunto = $('inAsunto').value.trim() || 'Sin asunto';
+    const hash = await sha256(`${codigo}|${f.iso} ${f.hora}|${S.email}|${texto}`);
+
+    let audioUrl = '';
+    if (R.blob) {
+      ocupado('Subiendo audio…');
+      const ext = { 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg' }[R.blob.type.split(';')[0]] || 'audio';
+      audioUrl = (await subir({ name: `${nro} - ${f.iso} - audio.${ext}`, parents: [o.audios], appProperties: { lod: 'audio', obra: o.id, n: String(n) } },
+        new Blob([R.blob], { type: R.blob.type.split(';')[0] }))).webViewLink;
+    }
+
+    ocupado('Generando folio PDF…');
+    const d = { obra: o, nro, codigo, f, tipo, asunto, texto, dest, audioUrl, hash };
+    const tmp = await subir({ name: '_folio_temporal', mimeType: 'application/vnd.google-apps.document', parents: [o.folios] },
+      new Blob([htmlFolio(d)], { type: 'text/html' }));
+    tmpId = tmp.id;
+    const pdfBlob = new Blob([await (await gfetch(`${DRV}/${tmpId}/export?mimeType=application/pdf`)).blob()], { type: 'application/pdf' });
+    const pdfName = `${nro} - ${f.iso} - ${limpiar(asunto)}.pdf`;
+    const pdf = await subir({ name: pdfName, mimeType: 'application/pdf', parents: [o.folios], appProperties: { lod: 'folio', obra: o.id, n: String(n) } }, pdfBlob);
+    try { await gjson(`${DRV}/${pdf.id}`, jsonOpts('PATCH', { contentRestrictions: [{ readOnly: true, reason: 'Folio del Libro de Obra' }] })); } catch (e) {}
+
+    ocupado('Registrando…');
+    const ap = await agregar('Registro!A:N', [[o.id, o.nombre, n, codigo, f.iso, f.hora, tipo, asunto, texto, pdf.webViewLink, audioUrl, '', hash, new Date().toISOString()]]);
+    const filaReg = Number(((ap.updates && ap.updates.updatedRange) || '').match(/(\d+)$/)?.[1]) || 0;
+    await escribir(`Obras!J${o.fila}`, [[n]]);
+    o.ultimo = n;
+
+    let enviado = '', errMail = '';
+    if (conMail) {
+      ocupado('Enviando correo…');
+      try {
+        const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#111">
+          <p style="margin:0 0 4px;color:#555">LIBRO DE OBRA DIGITAL</p><h2 style="margin:0 0 6px">${esc(o.nombre)}</h2>
+          <p style="margin:0 0 12px"><b>Nota N° ${nro}</b> · ${esc(tipo)} · ${f.larga} ${f.hora} hs<br><b>Asunto:</b> ${esc(asunto)}<br>
+          <b>Director de obra:</b> ${esc(S.perfil.nombre)}${S.perfil.matricula ? ' — ' + esc(S.perfil.matricula) : ''}</p>
+          <div style="border-left:4px solid #f59e0b;padding:8px 12px;background:#fafafa;white-space:pre-wrap">${esc(texto)}</div>
+          <p style="color:#666;font-size:12px;margin-top:14px">Se adjunta el folio en PDF. Código ${codigo}.</p></div>`;
+        await enviarMail(dest, `[Libro de Obra] ${o.nombre} — Nota N° ${nro} — ${tipo}: ${asunto}`, html, pdfBlob, ascii(pdfName) || 'folio.pdf');
+        enviado = dest.join(', ');
+      } catch (e) { errMail = e.message; }
+      if (filaReg) { try { await escribir(`Registro!L${filaReg}`, [[enviado ? enviado + ' (' + ahoraAR().hora + ')' : 'ERROR: ' + errMail]]); } catch (e) {} }
+    }
+
+    $('resultado').innerHTML = `<div class="ok"><h3>✓ Nota N° ${nro} registrada</h3>
+      <div class="muted" style="margin-bottom:8px">${esc(codigo)} · ${f.larga} ${f.hora} hs</div>
+      <a href="${pdf.webViewLink}" target="_blank" rel="noopener">Ver folio PDF</a>
+      ${audioUrl ? `<a href="${audioUrl}" target="_blank" rel="noopener">Audio</a>` : ''}
+      <div style="margin-top:8px;font-size:14px">${enviado ? '✉ Enviada a: ' + esc(enviado)
+        : errMail ? '<span class="warn">⚠ Guardada, pero el correo falló: ' + esc(errMail) + '</span>' : 'Sin envío por correo.'}</div></div>`;
+    limpiarNota(true);
+    alCambiarObra();
+    $('resultado').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { toast(e.message, true); }
+  finally {
+    if (tmpId) { try { await gfetch(`${DRV}/${tmpId}`, { method: 'DELETE' }); } catch (e) {} }
+    libre();
+  }
+}
+
+function limpiarNota(sinPreguntar) {
+  if (!sinPreguntar && ($('txt').value.trim() || R.blob) && !confirm('¿Descartar la nota en curso?')) return;
+  if (R.estado !== 'idle') detener();
+  R.blob = null; $('player').hidden = true; $('player').removeAttribute('src');
+  $('txt').value = ''; $('inAsunto').value = ''; $('inExtra').value = '';
+  $('btnRetrans').hidden = true; R.acum = 0; tick();
+  localStorage.removeItem('lo_borrador_' + S.email);
+}
+
+/* ---------- borrador local ---------- */
+function guardarBorrador() {
+  try { localStorage.setItem('lo_borrador_' + S.email, JSON.stringify({ obra: $('selObra').value, tipo: $('selTipo').value,
+    asunto: $('inAsunto').value, texto: $('txt').value })); } catch (e) {}
+}
+function restaurarBorrador() {
+  try {
+    const b = JSON.parse(localStorage.getItem('lo_borrador_' + S.email) || 'null');
+    if (!b || !b.texto) return;
+    if (b.obra && S.obras.some(o => o.id === b.obra)) { $('selObra').value = b.obra; alCambiarObra(); }
+    if (b.tipo) $('selTipo').value = b.tipo;
+    $('inAsunto').value = b.asunto || ''; $('txt').value = b.texto;
+    toast('Se recuperó una nota sin guardar');
+  } catch (e) {}
+}
+
+/* ---------- historial ---------- */
+async function cargarHistorial() {
+  const o = obraSel(); if (!o) return;
+  $('hist').innerHTML = '<p class="muted">Cargando…</p>';
+  try {
+    const h = (await leer('Registro!A2:L')).filter(r => String(r[0]).trim() === o.id)
+      .map(r => ({ n: Number(r[2]), fecha: r[4], hora: r[5], tipo: r[6], asunto: r[7], texto: String(r[8] || ''), pdf: r[9], audio: r[10], env: r[11] || '' }))
+      .sort((a, b) => b.n - a.n).slice(0, 50);
+    if (!h.length) { $('hist').innerHTML = '<p class="muted">Todavía no hay notas en esta obra.</p>'; return; }
+    $('hist').innerHTML = h.map(x => `<div class="hist-item">
+      <div class="h"><span class="n">N° ${pad(x.n)} · ${esc(x.asunto)}</span><span class="muted small" style="white-space:nowrap">${esc(fmtFecha(x.fecha))} ${esc(x.hora)}</span></div>
+      <div class="meta">${esc(x.tipo)}${x.env ? (x.env.startsWith('ERROR') ? ' · ⚠ correo no enviado' : ' · ✉ enviada') : ''}</div>
+      <div>${esc(x.texto.slice(0, 220))}${x.texto.length > 220 ? '…' : ''}</div>
+      <div style="margin-top:4px">${x.pdf ? `<a href="${esc(x.pdf)}" target="_blank" rel="noopener">PDF</a>` : ''}${x.audio ? `<a href="${esc(x.audio)}" target="_blank" rel="noopener">Audio</a>` : ''}</div>
+    </div>`).join('');
+  } catch (e) { $('hist').innerHTML = '<p class="warn">' + esc(e.message) + '</p>'; }
+}
+
+/* =========================================================
+ *  EVENTOS Y ARRANQUE
+ * ========================================================= */
+$('btnConectar').onclick = () => pedirToken();
+$('btnOtra').onclick = salir;
+$('btnSetup').onclick = crearEspacio;
+$('btnRec').onclick = alTocarRec;
+$('btnPausa').onclick = pausar;
+$('btnRetrans').onclick = () => transcribir(true);
+$('btnDescartar').onclick = () => limpiarNota(false);
+$('btnGuardar').onclick = guardar;
+$('btnRefrescar').onclick = cargarHistorial;
+$('selObra').onchange = () => { alCambiarObra(); guardarBorrador(); };
+$('chkMail').onchange = () => { localStorage.setItem('lo_chkmail_' + S.email, $('chkMail').checked ? '1' : ''); actualizarMailUI(); };
+$('btnPermisoMail').onclick = () => pedirToken(SC_GMAIL);
+['txt', 'inAsunto', 'selTipo'].forEach(id => $(id).addEventListener('input', guardarBorrador));
+$('btnNuevaObra').onclick = () => $('dlgObra').showModal();
+$('btnCancelObra').onclick = () => $('dlgObra').close();
+$('frmObra').onsubmit = crearObra;
+window.addEventListener('beforeunload', e => { if (R.estado !== 'idle' || $('txt').value.trim()) { e.preventDefault(); e.returnValue = ''; } });
+
+function esperarGsi() {
+  if (window.google && google.accounts && google.accounts.id && google.accounts.oauth2) iniciarGsi();
+  else setTimeout(esperarGsi, 120);
+}
+function iniciarGsi() {
+  google.accounts.id.initialize({ client_id: CONFIG.CLIENT_ID, callback: onIdToken, auto_select: true, cancel_on_tap_outside: false });
+  google.accounts.id.renderButton($('gbtn'), { theme: 'filled_blue', size: 'large', text: 'signin_with', locale: 'es', shape: 'pill' });
+  S.tc = google.accounts.oauth2.initTokenClient({ client_id: CONFIG.CLIENT_ID, scope: SC_DRIVE, callback: onAccessToken,
+    error_callback: e => { $('loginMsg').textContent = e && e.type === 'popup_closed' ? 'Se cerró la ventana de permisos.' : 'No se pudo abrir la ventana de permisos (¿bloqueador de ventanas?).'; } });
+  arrancar();
+}
+async function arrancar() {
+  await pedirAcceso();
+  $('chkMail').checked = !!localStorage.getItem('lo_chkmail_' + S.email);
+  await cargarEspacio();
+}
+
+(function () {
+  if (CONFIG.CLIENT_ID.startsWith('PEGAR') || CONFIG.TRANSCRIBE_URL.startsWith('PEGAR')) {
+    $('loginMsg').innerHTML = '<span class="warn">Falta configurar CLIENT_ID y TRANSCRIBE_URL en este archivo.</span>';
+    return;
+  }
+  try {
+    const t = JSON.parse(localStorage.getItem('lo_id') || 'null');
+    if (t && t.e - Date.now() > 300000) {
+      S.idToken = t.t; S.idExp = t.e; const p = jwt(t.t); S.email = String(p.email).toLowerCase(); S.nombreG = p.name || '';
+      const a = JSON.parse(sessionStorage.getItem('lo_at') || 'null');
+      if (a && a.u === S.email && a.e - Date.now() > 120000) { S.token = a.t; S.exp = a.e; S.mailOk = !!a.m; }
+    }
+  } catch (e) {}
+  esperarGsi();
+})();
+</script>
+</body>
+</html>
