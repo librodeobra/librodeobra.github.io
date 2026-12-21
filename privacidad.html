@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Política de privacidad — Libro de Obra Digital</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;max-width:760px;margin:0 auto;padding:28px 18px 60px;color:#16202b;line-height:1.6}
+  h1{font-size:26px;margin-bottom:4px}
+  h2{font-size:18px;margin-top:28px;border-bottom:2px solid #f59e0b;padding-bottom:4px}
+  .muted{color:#6b7684}
+  a{color:#2563eb}
+</style>
+</head>
+<body>
+<h1>Política de privacidad</h1>
+<p class="muted">Libro de Obra Digital · Última actualización: 20 de diciembre de 2026</p>
+
+<p><b>Libro de Obra Digital</b> (https://librodeobra.github.io) es una herramienta para que directores de obra registren notas de voz transcriptas, numeradas y fechadas, en su propia cuenta de Google. Esta política explica qué datos usa la aplicación y cómo.</p>
+
+<h2>1. Principio general</h2>
+<p>Cada usuario trabaja en su <b>propia cuenta de Google</b>. Las obras, notas, folios PDF, audios y registros se guardan en el Google Drive del propio usuario. El administrador de la aplicación <b>no tiene acceso</b> a esos archivos.</p>
+
+<h2>2. Datos de Google a los que accede la aplicación</h2>
+<ul>
+  <li><b>Identidad básica (nombre y correo electrónico):</b> se usan para identificar al usuario al iniciar sesión y para mostrarlos en los folios que él mismo genera.</li>
+  <li><b>Google Drive, permiso limitado <code>drive.file</code>:</b> la aplicación solo puede ver y modificar los archivos y carpetas que ella misma crea en el Drive del usuario (carpeta "LIBRO DE OBRA DIGITAL"). <b>No accede al resto de los archivos del usuario.</b></li>
+  <li><b>Gmail, permiso <code>gmail.send</code> (opcional):</b> solo si el usuario lo autoriza, y únicamente para enviar el correo con la nota y el folio PDF a los destinatarios que el propio usuario indica, en el momento en que guarda una nota. La aplicación <b>no lee, no busca y no guarda</b> correos del usuario.</li>
+</ul>
+<p>Estas operaciones se realizan directamente desde el navegador del usuario hacia los servicios de Google. Los datos no pasan por servidores del administrador.</p>
+
+<h2>3. Transcripción de audio</h2>
+<p>Para transcribir una nota de voz, el audio se envía a un servicio de transcripción que lo procesa mediante la API de Google Gemini y devuelve el texto. Ese servicio <b>no almacena el audio ni el texto transcripto</b>. Solo registra, a fines de control de uso y costos, el correo del usuario, la fecha y hora y el tamaño del audio. El audio original se guarda únicamente en el Drive del usuario, si este decide guardar la nota.</p>
+
+<h2>4. Uso de los datos</h2>
+<p>Los datos se usan exclusivamente para brindar las funciones de la aplicación descriptas arriba. <b>No se venden, no se comparten con terceros, no se usan con fines publicitarios</b> y no se usan para entrenar modelos de inteligencia artificial.</p>
+<p>El uso y la transferencia de información recibida de las API de Google cumplen con la <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Política de datos de usuario de los servicios de API de Google</a>, incluidos los requisitos de Uso Limitado.</p>
+
+<h2>5. Datos guardados en el dispositivo</h2>
+<p>La aplicación guarda en el navegador del usuario, de forma local, preferencias y un borrador de la nota en curso, para no perderlo si se cierra la página. Estos datos no se envían a ningún servidor.</p>
+
+<h2>6. Control y eliminación</h2>
+<ul>
+  <li>El usuario puede eliminar en cualquier momento la carpeta "LIBRO DE OBRA DIGITAL" de su Drive y, con ella, todos sus datos.</li>
+  <li>Puede revocar los permisos otorgados desde <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</li>
+  <li>Para eliminar el registro de uso del servicio de transcripción, puede solicitarlo por correo al contacto indicado abajo.</li>
+</ul>
+
+<h2>7. Seguridad</h2>
+<p>Toda la comunicación se realiza con cifrado HTTPS. El acceso requiere autenticación con la cuenta de Google del usuario.</p>
+
+<h2>8. Contacto</h2>
+<p>Responsable: Arq. Ivan Moretta — Villa Constitución, Santa Fe, Argentina.<br>
+Correo: <a href="mailto:librodeobrasapp@gmail.com">librodeobrasapp@gmail.com</a></p>
+
+<h2>9. Cambios</h2>
+<p>Esta política puede actualizarse. La fecha de la última actualización figura al principio de esta página.</p>
+</body>
+</html>
