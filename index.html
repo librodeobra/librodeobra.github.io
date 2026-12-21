@@ -76,6 +76,22 @@
   #toast.err{background:#991b1b}
   dialog{border:0;border-radius:16px;padding:18px;width:min(520px,94vw)}
   dialog::backdrop{background:rgba(0,0,0,.45)}
+  .btnfile{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;padding:11px;font-weight:600;font-size:15px;cursor:pointer;min-height:44px;margin:0;color:var(--ink);background:#e7ebef}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .fotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+  .foto{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#e3e8ee}
+  .foto img{width:100%;height:100%;object-fit:cover;display:block}
+  .foto button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;background:rgba(15,23,32,.75);color:#fff;padding:0;font-size:16px;line-height:32px}
+  .swatches{display:flex;gap:12px;flex-wrap:wrap}
+  .sw{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+  .sw.on{box-shadow:0 0 0 3px var(--dark)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{border:2px solid var(--line);background:#fff;font-weight:600;color:var(--ink)}
+  .seg button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+  .logoPrev{width:120px;height:64px;border:1px dashed #b8c0ca;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);background:#f7f9fb;flex:none;overflow:hidden}
+  .logoPrev img{max-width:100%;max-height:100%}
+  .center{text-align:center}
+  #prevFolio{border:1px solid var(--line);border-radius:8px;padding:12px;background:#fff}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -119,6 +135,44 @@
   </div>
 </section>
 
+<!-- MI FORMATO DE FOLIO -->
+<section id="vFormato" class="wrap" hidden>
+  <div class="row between" style="margin-bottom:10px">
+    <h2 style="margin:0">Mi formato de folio</h2>
+    <button id="btnVolver" class="link">← Volver</button>
+  </div>
+  <div class="card">
+    <label>Logo del estudio</label>
+    <div class="row" style="gap:12px">
+      <div id="logoPrev" class="logoPrev">Sin logo</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label class="btnfile">Subir imagen<input type="file" id="inLogo" accept="image/*" hidden></label>
+        <button id="btnQuitarLogo" class="link small" type="button">Quitar logo</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <label for="pNombre">Nombre y apellido</label><input id="pNombre" type="text">
+    <label for="pMat">Título y matrícula</label><input id="pMat" type="text" placeholder="Arq. — Matrícula N° …">
+    <label for="pOrg">Estudio / empresa</label><input id="pOrg" type="text" placeholder="Ej.: Estudio Pérez Arquitectura">
+    <label for="pDir">Dirección y localidad</label><input id="pDir" type="text" placeholder="Ej.: San Martín 950, Villa Constitución">
+    <label for="pTel">Teléfono</label><input id="pTel" type="text" placeholder="Ej.: 3400 123456">
+    <label for="pMailF">Correo que figura en el folio</label><input id="pMailF" type="email" placeholder="Ej.: estudio@gmail.com">
+  </div>
+  <div class="card">
+    <label>Color del folio</label>
+    <div id="swatches" class="swatches"></div>
+    <label style="margin-top:14px">Tipografía</label>
+    <div class="seg" id="segTipo"><button type="button" data-v="Moderna">Moderna</button><button type="button" data-v="Clásica">Clásica</button></div>
+  </div>
+  <div class="card">
+    <label>Vista previa</label>
+    <div id="prevFolio"></div>
+  </div>
+  <button id="btnGuardarFormato" class="primary big">Guardar mi formato</button>
+  <p class="muted small center">Se aplica a las notas nuevas. Los folios ya guardados no cambian.</p>
+</section>
+
 <main id="vApp" hidden>
   <div class="card">
     <label for="selObra">Obra</label>
@@ -156,6 +210,16 @@
       <button id="btnRetrans" class="sec" hidden>↻ Volver a transcribir</button>
       <button id="btnDescartar" class="sec">Descartar nota</button>
     </div>
+  </div>
+
+  <div class="card">
+    <div class="row between"><label style="margin:0">Fotos de obra</label><span class="muted small" id="fotosCount">0 de 6</span></div>
+    <div class="fotos" id="fotosGrid"></div>
+    <div class="grid2">
+      <label class="btnfile">Sacar foto<input type="file" id="inCam" accept="image/*" capture="environment" hidden></label>
+      <label class="btnfile">De la galería<input type="file" id="inGal" accept="image/*" multiple hidden></label>
+    </div>
+    <p class="muted small" style="margin:8px 0 0">Se incrustan en el folio con fecha y hora, y el original queda en la carpeta de la obra.</p>
   </div>
 
   <div class="card">
@@ -223,12 +287,14 @@ const SHT = 'https://sheets.googleapis.com/v4/spreadsheets/';
 const ZONA = 'America/Argentina/Buenos_Aires';
 const TIPOS = ['Orden de servicio', 'Nota de pedido', 'Decisión técnica', 'Comunicación', 'Observación / Constancia', 'Acta de visita / inspección'];
 const H_OBRAS = ['ID', 'Nombre', 'Expediente / Contrato', 'Comitente', 'Destinatarios por defecto', 'Carpeta ID', 'Folios ID', 'Audios ID', 'Activa (SI/NO)', 'Último N°', 'Creada'];
-const H_REG = ['Obra ID', 'Obra', 'N°', 'Código', 'Fecha', 'Hora', 'Tipo', 'Asunto', 'Texto', 'PDF', 'Audio', 'Enviado a', 'Hash SHA-256', 'Registrado'];
+const H_REG = ['Obra ID', 'Obra', 'N°', 'Código', 'Fecha', 'Hora', 'Tipo', 'Asunto', 'Texto', 'PDF', 'Audio', 'Enviado a', 'Hash SHA-256', 'Registrado', 'Fotos'];
+const COLORES = [['Ámbar', '#f59e0b'], ['Pizarra', '#1f2a37'], ['Verde', '#0f766e'], ['Azul', '#2563eb'], ['Bordó', '#9f1239'], ['Gris', '#4b5563']];
+const MAX_FOTOS = 6;
 
 const $ = id => document.getElementById(id);
 const S = { idToken: null, idExp: 0, email: '', nombreG: '', token: null, exp: 0, mailOk: false,
             root: null, rootUrl: '', db: null, dbUrl: '', perfil: {}, obras: [], espera: [], busyMsg: '', tc: null, cargado: false };
-const R = { estado: 'idle', modo: 'ia', mr: null, stream: null, chunks: [], blob: null, sr: null,
+const R = { estado: 'idle', modo: 'ia', mr: null, stream: null, chunks: [], blob: null, sr: null, fotos: [],
             base: '', fin: '', t0: 0, acum: 0, timer: null, wake: null };
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -242,9 +308,9 @@ const ascii = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').re
 const b64utf8 = s => btoa(unescape(encodeURIComponent(s)));
 const wrap76 = s => s.replace(/.{1,76}/g, '$&\r\n').trim();
 const fmtFecha = f => /^\d{4}-\d{2}-\d{2}$/.test(f) ? f.split('-').reverse().join('/') : f;
-function ahoraAR() {
+function ahoraAR(fecha) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('es-AR', { timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(fecha || new Date()).map(x => [x.type, x.value]));
   return { iso: `${p.year}-${p.month}-${p.day}`, larga: `${p.day}/${p.month}/${p.year}`, hora: `${p.hour === '24' ? '00' : p.hour}:${p.minute}` };
 }
 async function sha256(s) {
@@ -402,7 +468,7 @@ async function crearEspacio() {
       { range: 'Perfil!A1:B5', values: [['Campo', 'Valor'], ['Nombre', nombre], ['Título y matrícula', $('sMat').value.trim()],
         ['Estudio / organismo', $('sOrg').value.trim()], ['Email', S.email]] },
       { range: 'Obras!A1:K1', values: [H_OBRAS] },
-      { range: 'Registro!A1:N1', values: [H_REG] }
+      { range: 'Registro!A1:O1', values: [H_REG] }
     ] }));
     const r = await gjson(`${DRV}/${S.root}?fields=webViewLink`); S.rootUrl = r.webViewLink;
     const d = await gjson(`${DRV}/${S.db}?fields=webViewLink`); S.dbUrl = d.webViewLink;
@@ -415,9 +481,11 @@ async function crearEspacio() {
 }
 
 async function cargarDatos() {
-  const p = await leer('Perfil!A2:B10');
+  const p = await leer('Perfil!A2:B20');
   const m = Object.fromEntries(p.map(r => [r[0], r[1] || '']));
-  S.perfil = { nombre: m['Nombre'] || S.nombreG || S.email, matricula: m['Título y matrícula'] || '', org: m['Estudio / organismo'] || '' };
+  S.perfil = { nombre: m['Nombre'] || S.nombreG || S.email, matricula: m['Título y matrícula'] || '', org: m['Estudio / organismo'] || '',
+    dir: m['Dirección'] || '', tel: m['Teléfono'] || '', mailFolio: m['Correo folio'] || '',
+    color: m['Color'] || '#f59e0b', tipo: m['Tipografía'] || 'Moderna', logoId: m['Logo ID'] || '' };
   S.obras = (await leer('Obras!A2:K')).map((r, i) => ({
     fila: i + 2, id: String(r[0] || '').trim(), nombre: r[1] || '', expediente: r[2] || '', comitente: r[3] || '',
     destinatarios: emails(r[4]), carpeta: r[5] || '', folios: r[6] || '', audios: r[7] || '',
@@ -428,8 +496,10 @@ async function cargarDatos() {
 
 function pintarHeader() {
   $('who').innerHTML = esc(S.perfil.nombre || S.nombreG || S.email) + '<br><span style="opacity:.7">' + esc(S.email) + '</span>' +
+    (S.cargado ? '<button id="btnFormato">Mi formato</button>' : '') +
     (S.rootUrl ? `<a href="${S.rootUrl}" target="_blank" rel="noopener">Mi Drive</a>` : '') + '<button id="btnSalir">Salir</button>';
   $('btnSalir').onclick = salir;
+  if ($('btnFormato')) $('btnFormato').onclick = abrirFormato;
 }
 
 function mostrarApp() {
@@ -489,6 +559,154 @@ async function crearObra(ev) {
     toast('Obra ' + id + ' creada');
   } catch (e) { toast(e.message, true); }
   finally { libre(); }
+}
+
+/* =========================================================
+ *  IMÁGENES (reducción en el teléfono antes de subir)
+ * ========================================================= */
+function blobDataUrl(b) {
+  return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.onerror = rej; fr.readAsDataURL(b); });
+}
+async function reducir(fuente, max, tipo = 'image/jpeg', q = 0.82) {
+  const url = URL.createObjectURL(fuente);
+  try {
+    const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error('No se pudo leer la imagen.')); i.src = url; });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const ctx = c.getContext('2d');
+    if (tipo === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(ok => c.toBlob(ok, tipo, q));
+    return { blob, w: c.width, h: c.height };
+  } finally { URL.revokeObjectURL(url); }
+}
+function encajar(w, h, maxW, maxH) { const k = Math.min(maxW / w, maxH / h, 1); return { w: Math.round(w * k), h: Math.round(h * k) }; }
+
+/* =========================================================
+ *  MI FORMATO DE FOLIO
+ * ========================================================= */
+const F = { color: '#f59e0b', tipo: 'Moderna', logoNuevo: null, quitarLogo: false, logoUrl: '' };
+
+async function obtenerLogo() {
+  const id = S.perfil.logoId;
+  if (!id) return null;
+  if (S.logoCache && S.logoCache.id === id) return S.logoCache;
+  try {
+    const blob = await (await gfetch(`${DRV}/${id}?alt=media`)).blob();
+    const r = await reducir(blob, 480, 'image/png');
+    S.logoCache = { id, src: await blobDataUrl(r.blob), w: r.w, h: r.h, url: URL.createObjectURL(r.blob) };
+    return S.logoCache;
+  } catch (e) { return null; }
+}
+
+async function abrirFormato() {
+  if (R.estado !== 'idle') return toast('Terminá la grabación antes de cambiar el formato', true);
+  const p = S.perfil;
+  $('pNombre').value = p.nombre; $('pMat').value = p.matricula; $('pOrg').value = p.org;
+  $('pDir').value = p.dir; $('pTel').value = p.tel; $('pMailF').value = p.mailFolio;
+  F.color = p.color; F.tipo = p.tipo; F.logoNuevo = null; F.quitarLogo = false; F.logoUrl = '';
+  $('vApp').hidden = true; $('vFormato').hidden = false; window.scrollTo(0, 0);
+  pintarFormato();
+  const logo = await obtenerLogo();
+  if (logo && !F.logoNuevo && !F.quitarLogo) { F.logoUrl = logo.url; pintarFormato(); }
+}
+function cerrarFormato() { $('vFormato').hidden = true; $('vApp').hidden = false; window.scrollTo(0, 0); }
+
+function pintarFormato() {
+  $('swatches').innerHTML = COLORES.map(([n, hex]) =>
+    `<button type="button" class="sw${F.color === hex ? ' on' : ''}" style="background:${hex}" data-c="${hex}" aria-label="${n}"></button>`).join('');
+  $('swatches').querySelectorAll('button').forEach(b => b.onclick = () => { F.color = b.dataset.c; pintarFormato(); });
+  $('segTipo').querySelectorAll('button').forEach(b => {
+    b.classList.toggle('on', b.dataset.v === F.tipo);
+    b.onclick = () => { F.tipo = b.dataset.v; pintarFormato(); };
+  });
+  $('logoPrev').innerHTML = F.logoUrl ? `<img src="${F.logoUrl}" alt="Logo">` : 'Sin logo';
+  $('btnQuitarLogo').hidden = !F.logoUrl;
+  const font = F.tipo === 'Clásica' ? "Georgia,'Times New Roman',serif" : 'Arial,Helvetica,sans-serif';
+  const org = $('pOrg').value.trim() || $('pNombre').value.trim() || 'Tu estudio';
+  const linea = [$('pDir').value.trim(), $('pTel').value.trim(), $('pMailF').value.trim()].filter(Boolean).join(' · ');
+  $('prevFolio').innerHTML = `<div style="font-family:${font}">
+    <div style="display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:3px solid ${F.color}">
+      ${F.logoUrl ? `<img src="${F.logoUrl}" alt="" style="max-width:70px;max-height:36px">` : ''}
+      <div style="min-width:0"><div style="font-weight:700;font-size:14px">${esc(org)}</div><div style="font-size:11px;color:#5b6573">${esc(linea)}</div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px">
+      <div style="font-weight:700;font-size:15px">Obra de ejemplo</div>
+      <div style="border:2px solid ${F.color};padding:3px 8px;font-weight:800;font-size:15px">0001</div>
+    </div>
+    <div style="border-left:4px solid ${F.color};background:#fafafa;padding:6px 10px;margin-top:10px;font-size:12px;color:#374151">Texto de la nota…</div></div>`;
+}
+
+async function elegirLogo(ev) {
+  const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+  if (!f) return;
+  try {
+    F.logoNuevo = await reducir(f, 800, 'image/png');
+    F.quitarLogo = false; F.logoUrl = URL.createObjectURL(F.logoNuevo.blob);
+    pintarFormato();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function guardarFormato() {
+  const nombre = $('pNombre').value.trim();
+  if (!nombre) return toast('Indicá tu nombre y apellido', true);
+  ocupado('Guardando tu formato…');
+  try {
+    let logoId = S.perfil.logoId;
+    if ((F.logoNuevo || F.quitarLogo) && logoId) {
+      try { await gjson(`${DRV}/${logoId}`, jsonOpts('PATCH', { trashed: true })); } catch (e) {}
+      logoId = '';
+    }
+    if (F.logoNuevo) {
+      logoId = (await subir({ name: 'Logo del estudio.png', mimeType: 'image/png', parents: [S.root], appProperties: { lod: 'logo' } }, F.logoNuevo.blob)).id;
+    }
+    const p = { ...S.perfil, nombre, matricula: $('pMat').value.trim(), org: $('pOrg').value.trim(), dir: $('pDir').value.trim(),
+      tel: $('pTel').value.trim(), mailFolio: $('pMailF').value.trim(), color: F.color, tipo: F.tipo, logoId };
+    await escribir('Perfil!A1:B11', [['Campo', 'Valor'], ['Nombre', p.nombre], ['Título y matrícula', p.matricula], ['Estudio / organismo', p.org],
+      ['Email', S.email], ['Dirección', p.dir], ['Teléfono', p.tel], ['Correo folio', p.mailFolio], ['Color', p.color], ['Tipografía', p.tipo], ['Logo ID', p.logoId]]);
+    S.perfil = p; S.logoCache = null;
+    pintarHeader(); cerrarFormato();
+    toast('Formato guardado: se aplica desde la próxima nota');
+  } catch (e) { toast(e.message, true); }
+  finally { libre(); }
+}
+
+/* =========================================================
+ *  FOTOS DE LA NOTA
+ * ========================================================= */
+async function agregarFotos(ev) {
+  const files = [...(ev.target.files || [])]; ev.target.value = '';
+  if (!files.length) return;
+  const lugar = MAX_FOTOS - R.fotos.length;
+  if (lugar <= 0) return toast(`Máximo ${MAX_FOTOS} fotos por nota`, true);
+  if (files.length > lugar) toast(`Solo se agregan ${lugar} (máximo ${MAX_FOTOS} por nota)`, true);
+  ocupado('Preparando fotos…');
+  try {
+    for (const f of files.slice(0, lugar)) {
+      const full = await reducir(f, 1600, 'image/jpeg', 0.82);
+      const mini = await reducir(f, 900, 'image/jpeg', 0.72);
+      R.fotos.push({ full, mini, url: URL.createObjectURL(mini.blob), fecha: new Date(f.lastModified || Date.now()) });
+    }
+  } catch (e) { toast(e.message, true); }
+  finally { libre(); pintarFotos(); }
+}
+function quitarFoto(i) { const [f] = R.fotos.splice(i, 1); if (f) URL.revokeObjectURL(f.url); pintarFotos(); }
+function pintarFotos() {
+  $('fotosCount').textContent = `${R.fotos.length} de ${MAX_FOTOS}`;
+  $('fotosGrid').innerHTML = R.fotos.map((f, i) =>
+    `<div class="foto"><img src="${f.url}" alt="Foto ${i + 1}"><button type="button" data-i="${i}" aria-label="Quitar foto ${i + 1}">✕</button></div>`).join('');
+  $('fotosGrid').querySelectorAll('button').forEach(b => b.onclick = () => quitarFoto(Number(b.dataset.i)));
+  const lleno = R.fotos.length >= MAX_FOTOS;
+  $('inCam').disabled = lleno; $('inGal').disabled = lleno;
+}
+async function carpetaFotos(o) {
+  S.fotosDir = S.fotosDir || {};
+  if (S.fotosDir[o.id]) return S.fotosDir[o.id];
+  const q = `'${o.carpeta}' in parents and name='Fotos' and mimeType='${FOLDER}' and trashed=false`;
+  const j = await gjson(`${DRV}?q=${encodeURIComponent(q)}&fields=files(id)&spaces=drive`);
+  const id = (j.files && j.files[0] && j.files[0].id) || (await crearArchivo({ name: 'Fotos', mimeType: FOLDER, parents: [o.carpeta] })).id;
+  return (S.fotosDir[o.id] = id);
 }
 
 /* =========================================================
@@ -656,34 +874,62 @@ async function enviarMail(to, asunto, html, pdfBlob, pdfName) {
  *  FOLIO
  * ========================================================= */
 function htmlFolio(d) {
-  const td = 'border:1px solid #999;padding:5px 8px;font-size:10pt;vertical-align:top;';
-  const k = td + 'background:#eef0f3;font-weight:bold;width:30%;';
-  const parrafos = esc(d.texto).split(/\n+/).map(p => `<p style="margin:0 0 8px;font-size:11pt;line-height:1.4">${p}</p>`).join('');
-  return `<html><head><meta charset="utf-8"></head><body style="font-family:Arial,Helvetica,sans-serif;color:#111">
-  <table style="width:100%;border-collapse:collapse;margin-bottom:10px"><tr>
-    <td style="vertical-align:top;border-bottom:3px solid #1f2a37;padding-bottom:6px">
-      <div style="font-size:8pt;letter-spacing:2px;color:#555">LIBRO DE OBRA DIGITAL</div>
-      <div style="font-size:15pt;font-weight:bold">${esc(d.obra.nombre)}</div>
-      ${d.obra.comitente ? `<div style="font-size:10pt">Comitente: ${esc(d.obra.comitente)}</div>` : ''}
-      ${d.obra.expediente ? `<div style="font-size:10pt">${esc(d.obra.expediente)}</div>` : ''}
+  const P = S.perfil, acc = P.color || '#f59e0b';
+  const font = P.tipo === 'Clásica' ? "Georgia, 'Times New Roman', serif" : 'Arial, Helvetica, sans-serif';
+  const lab = 'font-size:7.5pt;color:#5b6573;font-weight:bold;letter-spacing:1px';
+  const td = 'border:1px solid #c9cfd6;padding:5px 9px;vertical-align:top;font-size:10pt;';
+  const org = P.org || P.nombre;
+  const datos = [P.dir, [P.tel, P.mailFolio].filter(Boolean).join(' · ')].filter(Boolean).map(esc).join('<br>');
+  const logo = d.logo ? encajar(d.logo.w, d.logo.h, 130, 62) : null;
+  const parrafos = esc(d.texto).split(/\n+/).map(p => `<p style="margin:0 0 7px;font-size:10.5pt;line-height:1.45">${p}</p>`).join('');
+  let fotos = '';
+  if (d.fotos.length) {
+    const filas = [];
+    for (let i = 0; i < d.fotos.length; i += 2) {
+      const celda = f => {
+        if (!f) return '<td style="width:50%;padding:4px"></td>';
+        const t = encajar(f.mini.w, f.mini.h, 300, 225);
+        return `<td style="width:50%;padding:4px;vertical-align:top"><img src="${f.src}" width="${t.w}" height="${t.h}"><div style="font-size:8pt;color:#4b5563">Foto ${f.n} — ${f.cuando}</div></td>`;
+      };
+      filas.push(`<tr>${celda(d.fotos[i])}${celda(d.fotos[i + 1])}</tr>`);
+    }
+    fotos = `<p style="${lab};margin:14px 0 4px">REGISTRO FOTOGRÁFICO</p><table style="width:100%;border-collapse:collapse">${filas.join('')}</table>`;
+  }
+  return `<html><head><meta charset="utf-8"></head><body style="font-family:${font};color:#16202b">
+  <table style="width:100%;border-collapse:collapse"><tr>
+    ${logo ? `<td style="width:140px;vertical-align:middle;padding:0 10px 8px 0;border-bottom:3px solid ${acc}"><img src="${d.logo.src}" width="${logo.w}" height="${logo.h}"></td>` : ''}
+    <td style="vertical-align:middle;padding:0 0 8px 0;border-bottom:3px solid ${acc}">
+      <div style="font-size:13pt;font-weight:bold">${esc(org)}</div>
+      ${datos ? `<div style="font-size:8.5pt;color:#4b5563">${datos}</div>` : ''}
     </td>
-    <td style="width:120px;text-align:center;border:2px solid #1f2a37;padding:6px">
-      <div style="font-size:8pt;color:#555">NOTA N°</div>
-      <div style="font-size:20pt;font-weight:bold">${d.nro}</div>
-      <div style="font-size:7pt;color:#555">${esc(d.codigo)}</div>
-    </td></tr></table>
-  <table style="width:100%;border-collapse:collapse;margin:8px 0 14px">
-    <tr><td style="${k}">Fecha y hora</td><td style="${td}">${d.f.larga} — ${d.f.hora} hs</td></tr>
-    <tr><td style="${k}">Tipo de registro</td><td style="${td}">${esc(d.tipo)}</td></tr>
-    <tr><td style="${k}">Asunto</td><td style="${td}">${esc(d.asunto)}</td></tr>
-    <tr><td style="${k}">Director de obra</td><td style="${td}">${esc(S.perfil.nombre)}${S.perfil.matricula ? ' — ' + esc(S.perfil.matricula) : ''}${S.perfil.org ? '<br>' + esc(S.perfil.org) : ''}<br>${esc(S.email)}</td></tr>
-    <tr><td style="${k}">Notificado a</td><td style="${td}">${d.dest.length ? esc(d.dest.join(', ')) : '— (sin envío por correo)'}</td></tr>
+    <td style="text-align:right;vertical-align:top;padding:0 0 8px 0;border-bottom:3px solid ${acc};font-size:7pt;letter-spacing:2px;color:#5b6573">LIBRO DE OBRA DIGITAL</td>
+  </tr></table>
+  <table style="width:100%;border-collapse:collapse;margin-top:12px"><tr>
+    <td style="vertical-align:top;padding:0">
+      <div style="${lab}">OBRA</div>
+      <div style="font-size:16pt;font-weight:bold">${esc(d.obra.nombre)}</div>
+      <div style="font-size:9.5pt;color:#374151">${[d.obra.comitente && 'Comitente: ' + esc(d.obra.comitente), esc(d.obra.expediente)].filter(Boolean).join(' · ')}</div>
+    </td>
+    <td style="width:110px;text-align:center;border:2px solid ${acc};padding:6px">
+      <div style="${lab}">NOTA N°</div>
+      <div style="font-size:20pt;font-weight:bold;color:#16202b">${d.nro}</div>
+      <div style="font-size:7pt;color:#5b6573">${esc(d.codigo)}</div>
+    </td>
+  </tr></table>
+  <table style="width:100%;border-collapse:collapse;margin:12px 0">
+    <tr><td style="${td}width:50%"><div style="${lab}">FECHA Y HORA</div>${d.f.larga} — ${d.f.hora} hs</td><td style="${td}"><div style="${lab}">TIPO DE REGISTRO</div>${esc(d.tipo)}</td></tr>
+    <tr><td style="${td}" colspan="2"><div style="${lab}">ASUNTO</div>${esc(d.asunto)}</td></tr>
+    <tr><td style="${td}"><div style="${lab}">DIRECTOR DE OBRA</div>${esc(P.nombre)}${P.matricula ? ' — ' + esc(P.matricula) : ''}</td><td style="${td}"><div style="${lab}">NOTIFICADO A</div>${d.dest.length ? esc(d.dest.join(', ')) : '— (sin envío por correo)'}</td></tr>
   </table>
-  <table style="width:100%;border-collapse:collapse"><tr><td style="${td}padding:10px 14px;height:220px">${parrafos}</td></tr></table>
-  <p style="font-size:10pt;margin-top:24px">Registrado por <b>${esc(S.perfil.nombre)}</b> con acceso autenticado de Google (${esc(S.email)}).</p>
-  <p style="font-size:7.5pt;color:#666;border-top:1px solid #ccc;padding-top:6px;margin-top:18px">
+  <table style="width:100%;border-collapse:collapse"><tr><td style="border-left:4px solid ${acc};background-color:#f8f9fa;padding:10px 14px">${parrafos}</td></tr></table>
+  ${fotos}
+  <table style="width:100%;border-collapse:collapse;margin-top:30px"><tr>
+    <td style="vertical-align:bottom;font-size:9pt;color:#374151;padding:0">Registrado por <b>${esc(P.nombre)}</b><br>con acceso autenticado de Google (${esc(S.email)})</td>
+    <td style="width:200px;vertical-align:bottom;text-align:center;border-top:1px solid #6b7280;font-size:8.5pt;color:#4b5563;padding-top:3px">Director de obra</td>
+  </tr></table>
+  <p style="font-size:7pt;color:#666;border-top:1px solid #ccc;padding-top:5px;margin-top:16px">
     Folio generado a partir de nota de voz transcripta y revisada por el director de obra. Numeración correlativa por obra.
-    ${d.audioUrl ? 'Audio original: ' + esc(d.audioUrl) + '. ' : ''}<br>Huella de integridad (SHA-256): ${d.hash}</p>
+    ${d.audioUrl ? 'Audio original: ' + esc(d.audioUrl) + '. ' : ''}${d.fotos.length ? 'Fotos originales en la carpeta Fotos de la obra. ' : ''}<br>Huella de integridad (SHA-256): ${d.hash}</p>
   </body></html>`;
 }
 
@@ -720,8 +966,21 @@ async function guardar() {
         new Blob([R.blob], { type: R.blob.type.split(';')[0] }))).webViewLink;
     }
 
+    const fotos = [];
+    if (R.fotos.length) {
+      const dirFotos = await carpetaFotos(o);
+      for (let i = 0; i < R.fotos.length; i++) {
+        ocupado(`Subiendo foto ${i + 1} de ${R.fotos.length}…`);
+        const ft = R.fotos[i], cuando = ahoraAR(ft.fecha);
+        const arch = await subir({ name: `${nro} - ${f.iso} - foto ${i + 1}.jpg`, mimeType: 'image/jpeg', parents: [dirFotos],
+          appProperties: { lod: 'foto', obra: o.id, n: String(n) } }, ft.full.blob);
+        fotos.push({ n: i + 1, mini: ft.mini, src: await blobDataUrl(ft.mini.blob), cuando: `${cuando.larga} ${cuando.hora}`, url: arch.webViewLink });
+      }
+    }
+
     ocupado('Generando folio PDF…');
-    const d = { obra: o, nro, codigo, f, tipo, asunto, texto, dest, audioUrl, hash };
+    const logo = await obtenerLogo();
+    const d = { obra: o, nro, codigo, f, tipo, asunto, texto, dest, audioUrl, hash, fotos, logo };
     const tmp = await subir({ name: '_folio_temporal', mimeType: 'application/vnd.google-apps.document', parents: [o.folios] },
       new Blob([htmlFolio(d)], { type: 'text/html' }));
     tmpId = tmp.id;
@@ -731,7 +990,7 @@ async function guardar() {
     try { await gjson(`${DRV}/${pdf.id}`, jsonOpts('PATCH', { contentRestrictions: [{ readOnly: true, reason: 'Folio del Libro de Obra' }] })); } catch (e) {}
 
     ocupado('Registrando…');
-    const ap = await agregar('Registro!A:N', [[o.id, o.nombre, n, codigo, f.iso, f.hora, tipo, asunto, texto, pdf.webViewLink, audioUrl, '', hash, new Date().toISOString()]]);
+    const ap = await agregar('Registro!A:O', [[o.id, o.nombre, n, codigo, f.iso, f.hora, tipo, asunto, texto, pdf.webViewLink, audioUrl, '', hash, new Date().toISOString(), fotos.map(x => x.url).join(' ')]]);
     const filaReg = Number(((ap.updates && ap.updates.updatedRange) || '').match(/(\d+)$/)?.[1]) || 0;
     await escribir(`Obras!J${o.fila}`, [[n]]);
     o.ultimo = n;
@@ -772,6 +1031,7 @@ function limpiarNota(sinPreguntar) {
   if (!sinPreguntar && ($('txt').value.trim() || R.blob) && !confirm('¿Descartar la nota en curso?')) return;
   if (R.estado !== 'idle') detener();
   R.blob = null; $('player').hidden = true; $('player').removeAttribute('src');
+  R.fotos.forEach(x => URL.revokeObjectURL(x.url)); R.fotos = []; pintarFotos();
   $('txt').value = ''; $('inAsunto').value = ''; $('inExtra').value = '';
   $('btnRetrans').hidden = true; R.acum = 0; tick();
   localStorage.removeItem('lo_borrador_' + S.email);
@@ -830,6 +1090,13 @@ $('btnPermisoMail').onclick = () => pedirToken(SC_GMAIL);
 $('btnNuevaObra').onclick = () => $('dlgObra').showModal();
 $('btnCancelObra').onclick = () => $('dlgObra').close();
 $('frmObra').onsubmit = crearObra;
+$('inCam').onchange = agregarFotos;
+$('inGal').onchange = agregarFotos;
+$('inLogo').onchange = elegirLogo;
+$('btnQuitarLogo').onclick = () => { F.logoNuevo = null; F.quitarLogo = true; F.logoUrl = ''; pintarFormato(); };
+$('btnVolver').onclick = cerrarFormato;
+$('btnGuardarFormato').onclick = guardarFormato;
+['pNombre', 'pOrg', 'pDir', 'pTel', 'pMailF'].forEach(id => $(id).addEventListener('input', pintarFormato));
 window.addEventListener('beforeunload', e => { if (R.estado !== 'idle' || $('txt').value.trim()) { e.preventDefault(); e.returnValue = ''; } });
 
 function esperarGsi() {
